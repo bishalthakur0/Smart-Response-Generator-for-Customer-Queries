@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Response Generator - Web Client Example</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #333;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+        .container {
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .response {
+            background-color: #e9f7ef;
+            border-left: 4px solid #4CAF50;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        .hidden {
+            display: none;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Smart Response Generator - Web Client Example</h1>
+    
+    <div class="container">
+        <h2>API Configuration</h2>
+        <div class="form-group">
+            <label for="apiUrl">API URL:</label>
+            <input type="text" id="apiUrl" value="http://localhost:5000" />
+        </div>
+        <div class="form-group">
+            <label for="apiKey">API Key:</label>
+            <input type="text" id="apiKey" placeholder="Enter your API key" />
+        </div>
+        <button id="checkHealth">Check Health</button>
+        <div id="healthResponse" class="hidden"></div>
+    </div>
+    
+    <div class="container">
+        <h2>Generate Response</h2>
+        <div class="form-group">
+            <label for="query">Query:</label>
+            <textarea id="query" rows="3" placeholder="What is the status of my order?"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="userId">User ID:</label>
+            <input type="text" id="userId" placeholder="cust_123" />
+        </div>
+        <button id="generateResponse">Generate Response</button>
+        <div id="responseOutput" class="hidden"></div>
+    </div>
+    
+    <div class="container">
+        <h2>Sample Queries</h2>
+        <ul id="sampleQueries">
+            <li><a href="#" data-query="What is the status of my order?" data-user="cust_123">Check order status for John Doe</a></li>
+            <li><a href="#" data-query="When will my order arrive?" data-user="cust_456">Check delivery date for Jane Smith</a></li>
+            <li><a href="#" data-query="Do you have any discounts available?" data-user="cust_789">Ask about discounts as Carlos Rodriguez</a></li>
+        </ul>
+    </div>
+    
+    <script>
+        // DOM Elements
+        const apiUrlInput = document.getElementById('apiUrl');
+        const apiKeyInput = document.getElementById('apiKey');
+        const checkHealthBtn = document.getElementById('checkHealth');
+        const healthResponseDiv = document.getElementById('healthResponse');
+        const queryInput = document.getElementById('query');
+        const userIdInput = document.getElementById('userId');
+        const generateResponseBtn = document.getElementById('generateResponse');
+        const responseOutputDiv = document.getElementById('responseOutput');
+        const sampleQueriesList = document.getElementById('sampleQueries');
+        
+        // Check Health
+        checkHealthBtn.addEventListener('click', async () => {
+            try {
+                const apiUrl = apiUrlInput.value.trim();
+                
+                if (!apiUrl) {
+                    showError(healthResponseDiv, 'API URL is required');
+                    return;
+                }
+                
+                // Make request to health endpoint
+                const response = await fetch(`${apiUrl}/health`);
+                const data = await response.json();
+                
+                // Display response
+                if (response.status === 200) {
+                    showResponse(healthResponseDiv, 'API is healthy', data);
+                } else {
+                    showError(healthResponseDiv, 'API health check failed', data);
+                }
+                
+            } catch (error) {
+                showError(healthResponseDiv, `Error checking health: ${error.message}`);
+            }
+        });
+        
+        // Generate Response
+        generateResponseBtn.addEventListener('click', async () => {
+            try {
+                const apiUrl = apiUrlInput.value.trim();
+                const apiKey = apiKeyInput.value.trim();
+                const query = queryInput.value.trim();
+                const userId = userIdInput.value.trim();
+                
+                // Validate inputs
+                if (!apiUrl) {
+                    showError(responseOutputDiv, 'API URL is required');
+                    return;
+                }
+                
+                if (!apiKey) {
+                    showError(responseOutputDiv, 'API Key is required');
+                    return;
+                }
+                
+                if (!query) {
+                    showError(responseOutputDiv, 'Query is required');
+                    return;
+                }
+                
+                if (!userId) {
+                    showError(responseOutputDiv, 'User ID is required');
+                    return;
+                }
+                
+                // Prepare request
+                const headers = {
+                    'Content-Type': 'application/json',
+                    'X-API-Key': apiKey
+                };
+                
+                const data = {
+                    query,
+                    user_id: userId
+                };
+                
+                // Make request to generate-response endpoint
+                const response = await fetch(`${apiUrl}/generate-response`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(data)
+                });
+                
+                const responseData = await response.json();
+                
+                // Display response
+                if (response.status === 200) {
+                    showResponse(responseOutputDiv, responseData.response, responseData);
+                } else {
+                    showError(responseOutputDiv, 'Error generating response', responseData);
+                }
+                
+            } catch (error) {
+                showError(responseOutputDiv, `Error generating response: ${error.message}`);
+            }
+        });
+        
+        // Sample Queries
+        sampleQueriesList.addEventListener('click', (event) => {
+            if (event.target.tagName === 'A') {
+                event.preventDefault();
+                
+                const query = event.target.getAttribute('data-query');
+                const userId = event.target.getAttribute('data-user');
+                
+                queryInput.value = query;
+                userIdInput.value = userId;
+            }
+        });
+        
+        // Helper Functions
+        function showResponse(element, message, data) {
+            element.innerHTML = `
+                <div class="response">
+                    <p><strong>${message}</strong></p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                </div>
+            `;
+            element.classList.remove('hidden');
+        }
+        
+        function showError(element, message, data = null) {
+            let html = `
+                <div class="error">
+                    <p><strong>${message}</strong></p>
+            `;
+            
+            if (data) {
+                html += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            }
+            
+            html += `</div>`;
+            
+            element.innerHTML = html;
+            element.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

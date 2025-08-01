@@ -1,0 +1,85 @@
+{
+  "users": [
+    {
+      "id": "cust_123",
+      "name": "John Doe",
+      "email": "john.doe@example.com",
+      "preferred_language": "en",
+      "account_type": "premium",
+      "created_at": "2023-01-15T10:30:00Z"
+    },
+    {
+      "id": "cust_456",
+      "name": "Jane Smith",
+      "email": "jane.smith@example.com",
+      "preferred_language": "en",
+      "account_type": "standard",
+      "created_at": "2023-03-22T14:45:00Z"
+    },
+    {
+      "id": "cust_789",
+      "name": "Carlos Rodriguez",
+      "email": "carlos.rodriguez@example.com",
+      "preferred_language": "es",
+      "account_type": "premium",
+      "created_at": "2023-05-10T09:15:00Z"
+    }
+  ],
+  "orders": [
+    {
+      "id": "ord_4567",
+      "user_id": "cust_123",
+      "status": "processing",
+      "total_amount": 129.99,
+      "created_at": "2023-08-01T16:20:00Z",
+      "estimated_delivery": "2023-08-03T16:20:00Z"
+    },
+    {
+      "id": "ord_4568",
+      "user_id": "cust_123",
+      "status": "delivered",
+      "total_amount": 79.50,
+      "created_at": "2023-07-25T11:30:00Z",
+      "estimated_delivery": "2023-07-27T11:30:00Z"
+    },
+    {
+      "id": "ord_4569",
+      "user_id": "cust_456",
+      "status": "shipped",
+      "total_amount": 199.99,
+      "created_at": "2023-07-31T09:45:00Z",
+      "estimated_delivery": "2023-08-02T09:45:00Z"
+    },
+    {
+      "id": "ord_4570",
+      "user_id": "cust_789",
+      "status": "processing",
+      "total_amount": 349.75,
+      "created_at": "2023-08-02T14:10:00Z",
+      "estimated_delivery": "2023-08-05T14:10:00Z"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "int_1001",
+      "user_id": "cust_123",
+      "query": "What is the status of my order?",
+      "response": "Hi John, your order #4567 is currently being processed and will ship today. It should arrive by August 3rd.",
+      "created_at": "2023-08-02T10:15:00Z"
+    },
+    {
+      "id": "int_1002",
+      "user_id": "cust_456",
+      "query": "When will my order arrive?",
+      "response": "Hello Jane, good news! Your order #4569 has been shipped and is on its way to you. It should arrive by tomorrow, August 2nd.",
+      "created_at": "2023-08-01T16:30:00Z"
+    },
+    {
+      "id": "int_1003",
+      "user_id": "cust_789",
+      "query": "¿Cuál es el estado de mi pedido?",
+      "response": "Hola Carlos, su pedido #4570 está siendo procesado actualmente y se enviará pronto. Debería llegar el 5 de agosto.",
+      "created_at": "2023-08-02T15:20:00Z"
+    }
+  ]
+}
